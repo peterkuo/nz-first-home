@@ -49,3 +49,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs nz-first-home
 - 各紐西蘭商業銀行仍會以測試利率（serviceability test rate）審查實際還款能力，高於 RBNZ 宏觀審慎上限者未必核貸；Kāinga Ora First Home Loan 亦受地區房價與年收入上限規範。
 - 本對話收尾後，交由常駐窗口「GH 發布員」單線建立 GitHub 倉、推送 `main`、啟用 Pages 與投遞 `directory-queue`（帶 `data-region="NZ"` 與 `Beta` 標記）。
 - 日後轉正（移除 `Beta`）前，須通過 5 角色黑盒假人驗貨（Persona QA）並評估補齊 18 語系 UI。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T23:58:40.903Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/nz-first-home（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/nz-first-home/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs nz-first-home --sync --queue` 投遞至 `webApps` 待合批收錄。
