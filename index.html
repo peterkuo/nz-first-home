@@ -1,22 +1,26 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="NZ">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="NZ First Home &amp; DTI Check — calculate KiwiSaver First Home Withdrawal (keeping $1,000 minimum), RBNZ LVR deposit tiers, and 6x/7x Debt-to-Income limits offline.">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="Offline 2026 New Zealand KiwiSaver First-Home Withdrawal (3-year rule, leave NZ$1,000, AUS super exclusion) and Kāinga Ora First Home Loan (5% deposit, NZ$95k/NZ$150k income caps, 1.2% LMI) calculator.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="NZ First Home &amp; DTI Check">
-  <meta property="og:description" content="Check KiwiSaver withdrawal ($1,000 min), RBNZ LVR deposit tiers, and 6x/7x DTI borrowing limits for New Zealand home buyers offline.">
-  <title>NZ First Home &amp; DTI Check</title>
+  <meta property="og:title" content="NZ First Home &amp; KiwiSaver Calc (2026)">
+  <meta property="og:description" content="Check 2026 NZ KiwiSaver first-home withdrawal (3-year rule, leave NZ$1,000, AUS super exclusion) and Kāinga Ora First Home Loan (5% deposit, NZ$95k/NZ$150k caps, 1.2% LMI) offline.">
+  <title>NZ First Home &amp; KiwiSaver Calc (2026)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -25,217 +29,196 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#main" data-text="skipToMain">Skip to calculator</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
         <div class="title-row">
-          <strong id="appTitle">NZ First Home &amp; DTI Check</strong>
-          <span class="region-badge" data-text="regionBadge">NZ Only</span>
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M6 18V10.5L12 5.5l6 5V18M9.5 18v-5h5v5" fill="none"></path>
+          </svg>
+          <strong data-text="appName">NZ First Home &amp; KiwiSaver</strong>
         </div>
-        <span class="ver-wrap" dir="ltr">
-          <small id="version"></small>
-          <small class="beta-tag">· Beta</small>
-          <small class="byline">by TaiOne</small>
-        </span>
+        <span class="sub" data-text="appSub">3-Yr KiwiSaver · AUS Super Excl. · Kāinga Ora 5% FHL · 1.2% LMI</span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
-        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+        <label class="sr-only" for="langSelect" data-text="langLabel">Language</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="en" selected>EN</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="nz-first-home-offline.html" data-text="offlineSave" data-title="offlineTitle">Offline version</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">About</button>
       </div>
     </header>
 
-    <section class="card hero-card" aria-live="polite">
-      <div class="hero-head">
-        <span class="label" data-text="heroLabel">Estimated max property price</span>
-        <span id="statusPill" class="status-pill" data-status="pass">Cleared (LVR + DTI)</span>
-      </div>
-      <div class="hero-metric">
-        <output id="maxPriceValue" dir="ltr">NZ$0</output>
-        <span id="targetVerdict" class="sub-metric"></span>
-      </div>
-      <div class="hero-foot">
-        <span id="ksHeroLabel" class="muted" data-text="ksHeroLabel">Withdrawable KiwiSaver (keeps $1,000 min)</span>
-        <strong id="ksHeroValue" class="num" dir="ltr">NZ$0</strong>
-      </div>
-      <div class="hero-foot">
-        <span class="muted" data-text="depositHeroLabel">Total deposit available</span>
-        <strong id="depositHeroValue" class="num accent-text" dir="ltr">NZ$0</strong>
-      </div>
-      <div class="action-row">
-        <button id="shareBtn" type="button" class="btn-primary">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4m0-11-6.8 4"/></svg>
-          <span data-text="shareBtn">Share result</span>
-        </button>
-        <button id="copySummary" type="button" class="btn-secondary">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <span data-text="copySummary">Copy summary</span>
-        </button>
-        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
-      </div>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">NZ 2026: KiwiSaver 3-Yr Rule (Leave NZ$1k, Excl. AUS Super) · Kāinga Ora FHL 5% Deposit (NZ$95k/NZ$150k Caps, 1.2% LMI) · First Home Grant $0</span>
+    </div>
+
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
+
+    <section class="mobile-summary-strip" aria-label="NZ First Home Summary">
+      <div class="ms-item"><span data-text="msKs">KiwiSaver</span><strong id="msKsVal">NZ$34,000.00</strong></div>
+      <div class="ms-item"><span data-text="msDep">5% Deposit</span><strong id="msDepVal">NZ$30,000.00</strong></div>
+      <div class="ms-item"><span data-text="msLmi">1.2% LMI</span><strong id="msLmiVal">NZ$6,840.00</strong></div>
     </section>
 
-    <section class="card controls-card">
-      <div class="field">
-        <span class="label" data-text="modeLabel">Buyer &amp; RBNZ LVR / DTI rule</span>
-        <div class="mode-grid" role="group">
-          <button type="button" class="seg-btn" data-mode="owner-existing">
-            <strong data-text="modeOwnerExisting">Owner · Existing</strong>
-            <small data-text="modeOwnerExistingSub">20% std LVR · 6x DTI</small>
-          </button>
-          <button type="button" class="seg-btn" data-mode="owner-new">
-            <strong data-text="modeOwnerNew">Owner · New Build</strong>
-            <small data-text="modeOwnerNewSub">10% tier · DTI exempt</small>
-          </button>
-          <button type="button" class="seg-btn" data-mode="first-home-loan">
-            <strong data-text="modeFhl">First Home Loan</strong>
-            <small data-text="modeFhlSub">5% Kāinga Ora · 6x DTI</small>
-          </button>
-          <button type="button" class="seg-btn" data-mode="investor">
-            <strong data-text="modeInvestor">Investor · Existing</strong>
-            <small data-text="modeInvestorSub">30% LVR · 7x DTI</small>
-          </button>
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">KiwiSaver &amp; First Home Loan Inputs (2026)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Reset</button>
         </div>
-      </div>
 
-      <div class="field">
-        <label for="priceInput" class="label" data-text="priceLabel">Target property price (NZD)</label>
-        <div class="stepper">
-          <button id="priceDown" type="button" aria-label="-25,000">−25k</button>
-          <input id="priceInput" type="number" inputmode="numeric" min="100000" max="5000000" step="5000" value="750000">
-          <button id="priceUp" type="button" aria-label="+25,000">+25k</button>
+        <div class="preset-row" role="group" aria-label="Quick scenarios">
+          <button type="button" class="chip" data-preset="single600k" data-text="presetSingle">Single $600k</button>
+          <button type="button" class="chip" data-preset="under3yr" data-text="presetUnder3">Under 3 Yrs</button>
+          <button type="button" class="chip" data-preset="ausTransfer" data-text="presetAus">AUS Transfer</button>
+          <button type="button" class="chip" data-preset="couple700k" data-text="presetCouple">Couple $700k</button>
         </div>
-        <input id="priceRange" type="range" min="300000" max="1500000" step="10000" value="750000" aria-label="Target property price slider">
-      </div>
 
-      <div class="num-grid">
-        <div class="field">
-          <label for="incomeInput" class="label" data-text="incomeLabel">Household gross income / yr (NZD)</label>
-          <div class="stepper">
-            <button id="incomeDown" type="button" aria-label="-5,000">−5k</button>
-            <input id="incomeInput" type="number" inputmode="numeric" min="0" max="2000000" step="1000" value="130000">
-            <button id="incomeUp" type="button" aria-label="+5,000">+5k</button>
+        <div class="fields-grid">
+          <div class="field">
+            <label for="kiwisaverBalanceNzd" data-text="lblKsBal">KiwiSaver Balance (NZD)</label>
+            <input id="kiwisaverBalanceNzd" name="kiwisaverBalanceNzd" type="text" inputmode="decimal" autocomplete="off" value="35000.00">
+            <small class="hint" data-text="hintKsBal">Total KiwiSaver balance (0–5,000,000 NZD, ungrouped). Must leave at least NZ$1,000.00 in account.</small>
+          </div>
+          <div class="field">
+            <label for="kiwisaverYears" data-text="lblKsYears">KiwiSaver Membership (Years)</label>
+            <input id="kiwisaverYears" name="kiwisaverYears" type="text" inputmode="decimal" autocomplete="off" value="4">
+            <small class="hint" data-text="hintKsYears">Years as a KiwiSaver member (0–80). Statutory minimum of 3.00 years required to withdraw.</small>
+          </div>
+          <div class="field">
+            <label for="ausTransferNzd" data-text="lblAus">AUS Super Transfer (NZD)</label>
+            <input id="ausTransferNzd" name="ausTransferNzd" type="text" inputmode="decimal" autocomplete="off" value="0.00">
+            <small class="hint" data-text="hintAus">Funds transferred from an Australian complying super scheme (excluded from first-home withdrawal).</small>
+          </div>
+          <div class="field">
+            <label for="grossAnnualIncomeNzd" data-text="lblIncome">Gross Annual Income (NZD)</label>
+            <input id="grossAnnualIncomeNzd" name="grossAnnualIncomeNzd" type="text" inputmode="decimal" autocomplete="off" value="90000.00">
+            <small class="hint" data-text="hintIncome">Prior 12-month gross household income before tax. Checked against Kāinga Ora FHL cap.</small>
+          </div>
+          <div class="field">
+            <label for="propertyPriceNzd" data-text="lblPrice">Property Price (NZD)</label>
+            <input id="propertyPriceNzd" name="propertyPriceNzd" type="text" inputmode="decimal" autocomplete="off" value="600000.00">
+            <small class="hint" data-text="hintPrice">Target home purchase price (1–50,000,000 NZD, ungrouped). Regional house price caps abolished.</small>
+          </div>
+          <div class="field field-wide">
+            <label for="householdType" data-text="lblHousehold">Household Type (FHL Cap)</label>
+            <select id="householdType" name="householdType">
+              <option value="single_no_dep" data-text="hhSingleNoDep" selected>Single, no dep ($95k)</option>
+              <option value="single_with_dep" data-text="hhSingleWithDep">Single w/ dep ($150k)</option>
+              <option value="joint" data-text="hhJoint">Couple / joint ($150k)</option>
+            </select>
+            <small class="hint" data-text="hintHousehold">Kāinga Ora FHL gross income caps: NZ$95,000 (single, no dependents) or NZ$150,000 (with dependents / joint).</small>
           </div>
         </div>
 
-        <div class="field">
-          <label for="ksInput" class="label" data-text="ksLabel">KiwiSaver balance (NZD)</label>
-          <div class="stepper">
-            <button id="ksDown" type="button" aria-label="-5,000">−5k</button>
-            <input id="ksInput" type="number" inputmode="numeric" min="0" max="1000000" step="1000" value="65000">
-            <button id="ksUp" type="button" aria-label="+5,000">+5k</button>
-          </div>
-          <small id="ksSubNote" class="muted num"></small>
-        </div>
-
-        <div class="field">
-          <label for="cashInput" class="label" data-text="cashLabel">Cash savings &amp; gifts (NZD)</label>
-          <div class="stepper">
-            <button id="cashDown" type="button" aria-label="-5,000">−5k</button>
-            <input id="cashInput" type="number" inputmode="numeric" min="0" max="5000000" step="1000" value="55000">
-            <button id="cashUp" type="button" aria-label="+5,000">+5k</button>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">Save in this browser</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Clear saved data</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">Confirm clear?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Cancel</button>
           </div>
         </div>
+      </section>
 
-        <div class="field">
-          <label for="debtInput" class="label" data-text="debtLabel">Existing debt &amp; card limits (NZD)</label>
-          <div class="stepper">
-            <button id="debtDown" type="button" aria-label="-5,000">−5k</button>
-            <input id="debtInput" type="number" inputmode="numeric" min="0" max="2000000" step="1000" value="15000">
-            <button id="debtUp" type="button" aria-label="+5,000">+5k</button>
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">KiwiSaver &amp; First Home Loan Estimate</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Copy</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">Export CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Share</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">Print A4</button>
           </div>
         </div>
-      </div>
-    </section>
 
-    <section class="card chart-card">
-      <div class="chart-head">
-        <h2 class="chart-title" data-text="chartTitle">Bottleneck Radar: LVR Deposit vs. DTI Cap</h2>
-        <div class="legend" dir="ltr">
-          <span class="leg-item"><i class="swatch swatch-lvr"></i><span data-text="chartLegendLvr">LVR cap</span></span>
-          <span class="leg-item"><i class="swatch swatch-dti"></i><span data-text="chartLegendDti">DTI cap</span></span>
-          <span class="leg-item"><i class="swatch swatch-target"></i><span data-text="chartLegendTarget">Target</span></span>
-        </div>
-      </div>
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
 
-      <div class="svg-wrap">
-        <svg id="limitSvg" viewBox="0 0 640 198" role="img" aria-label="LVR and DTI property price limit comparison chart"></svg>
-      </div>
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiKs">KiwiSaver Withdrawable</span>
+            <strong id="kpiKsVal" class="kpi-value">NZ$34,000.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiDep">FHL 5% Min Deposit</span>
+            <strong id="kpiDepVal" class="kpi-value">NZ$30,000.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiLmi">1.2% LMI Fee</span>
+            <strong id="kpiLmiVal" class="kpi-value">NZ$6,840.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiFhl">FHL Income Check</span>
+            <strong id="kpiFhlVal" class="kpi-value">Eligible (≤ NZ$95k)</strong>
+          </div>
+        </div>
 
-      <div class="breakdown-grid">
-        <div class="bd-cell">
-          <span data-text="bdDeposit">Total deposit</span>
-          <strong id="bdDeposit" class="num" dir="ltr">NZ$0</strong>
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">Itemized 2026 NZ First-Home Breakdown</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowKs3Yr">KiwiSaver 3-Year Membership Rule</dt><dd id="rowKs3YrVal">—</dd></div>
+            <div><dt data-text="rowKsWithdrawable">Max KiwiSaver Withdrawable</dt><dd id="rowKsWithdrawableVal">—</dd></div>
+            <div><dt data-text="rowKsRetained">Retained in KiwiSaver ($1k + AUS / locked)</dt><dd id="rowKsRetainedVal">—</dd></div>
+            <div><dt data-text="rowFhg">First Home Grant (Discontinued May 2024)</dt><dd id="rowFhgVal">—</dd></div>
+            <div><dt data-text="rowIncomeCap">Kāinga Ora FHL Income Cap</dt><dd id="rowIncomeCapVal">—</dd></div>
+            <div><dt data-text="rowFhlStatus">FHL Income Eligibility</dt><dd id="rowFhlStatusVal">—</dd></div>
+            <div><dt data-text="rowMinDep5">FHL 5% Minimum Deposit</dt><dd id="rowMinDep5Val">—</dd></div>
+            <div><dt data-text="rowKsGap">KiwiSaver vs 5% Deposit</dt><dd id="rowKsGapVal">—</dd></div>
+            <div><dt data-text="rowBaseLoan">95% Base Loan Principal</dt><dd id="rowBaseLoanVal">—</dd></div>
+            <div><dt data-text="rowLmi">1.2% Lender's Mortgage Insurance (LMI)</dt><dd id="rowLmiVal">—</dd></div>
+            <div><dt data-text="rowTotalLoan">Total Loan if LMI Capitalised</dt><dd id="rowTotalLoanVal">—</dd></div>
+            <div><dt data-text="rowStd20">Standard 20% Deposit Benchmark</dt><dd id="rowStd20Val">—</dd></div>
+          </dl>
         </div>
-        <div class="bd-cell">
-          <span data-text="bdLvr">Required LVR</span>
-          <strong id="bdLvr" class="num" dir="ltr">0.0%</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="bdLoanDti">Loan / DTI max</span>
-          <strong id="bdLoanDti" class="num" dir="ltr">NZ$0</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="bdBinding">Binding limit</span>
-          <strong id="bdBinding" class="num accent-text">—</strong>
-        </div>
-      </div>
 
-      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Clipboard blocked — select and copy the text below:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Close</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Legal Basis (2026) &amp; Scope Limits</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://kaingaora.govt.nz/en_NZ/home-ownership/first-home-loan/" target="_blank" rel="noopener noreferrer">Kāinga Ora – Homes and Communities — First Home Loan (5% Deposit, NZ$95k / NZ$150k Income Caps, 1.2% LMI)</a></li>
+        <li><a href="https://www.ird.govt.nz/kiwisaver/kiwisaver-individuals/getting-my-kiwisaver-funds-early/getting-my-kiwisaver-funds-for-my-first-home" target="_blank" rel="noopener noreferrer">Inland Revenue (IRD New Zealand) — Getting Your First Home With KiwiSaver (3-Year Rule, NZ$1,000 Min, AUS Super Exclusion)</a></li>
+      </ul>
     </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-
-    <section class="help-section">
-      <h3 data-text="regionHeading">New Zealand (NZ) Rules &amp; Disclaimer</h3>
-      <p data-text="regionNotice"></p>
-      <h3 data-text="rulesHeading">2025–2026 Official Constants Used</h3>
-      <ul class="rules-list">
-        <li data-text="ruleKs"></li>
-        <li data-text="ruleLvr"></li>
-        <li data-text="ruleDti"></li>
-      </ul>
-    </section>
-
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">About</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Close</button>
+    </div>
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>nz-first-home-2026</code> · <span id="activeVersion">v003</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="nz-first-home.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">Automatic online updates</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Check for updates</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-
-    <footer>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=nz-first-home&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
-  </div>
 </body>
 </html>

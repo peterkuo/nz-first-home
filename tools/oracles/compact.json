@@ -1,0 +1,153 @@
+{
+  "appId": "nz-first-home",
+  "defaultEvaluationDate": "2026-06-01",
+  "defaults": {
+    "kiwisaverBalanceNzd": "35000.00",
+    "kiwisaverYears": "4",
+    "ausTransferNzd": "0.00",
+    "householdType": "single_no_dep",
+    "grossAnnualIncomeNzd": "90000.00",
+    "propertyPriceNzd": "600000.00"
+  },
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": null,
+      "grouped": [
+        "600,000.00",
+        null
+      ],
+      "min": "100",
+      "max": "5000000000",
+      "extra": [
+        ["600000", 60000000],
+        ["600000.00", 60000000],
+        ["700000.50", 70000050],
+        ["-1.00", null],
+        ["600000.123", null]
+      ],
+      "basis": "NZ-FHL-PRICE: Strict positive NZD property price parser (1.00..50000000.00, 2 decimal places / cents, ungrouped, unsigned)"
+    },
+    "fields": {
+      "kiwisaverBalanceField": {
+        "field": "kiwisaverBalanceNzd",
+        "outputId": "ksWithdrawableNzd",
+        "evaluationDate": "2026-06-01",
+        "valid": ["50000.00", 4900000],
+        "cases": [["", null], ["-1.00", null], ["5000000.01", null], ["35,000.00", null], ["35000.123", null]],
+        "basis": "KiwiSaver balance in NZD (0.00..5000000.00, ungrouped, <=2dp)"
+      },
+      "kiwisaverYearsField": {
+        "field": "kiwisaverYears",
+        "outputId": "ksMeets3YrRule",
+        "evaluationDate": "2026-06-01",
+        "valid": ["3", true],
+        "cases": [["", null], ["-0.01", null], ["80.01", null], ["3.123", null]],
+        "basis": "KiwiSaver membership years (0.00..80.00, <=2dp)"
+      },
+      "ausTransferField": {
+        "field": "ausTransferNzd",
+        "outputId": "ksWithdrawableNzd",
+        "evaluationDate": "2026-06-01",
+        "valid": ["10000.00", 2400000],
+        "cases": [["", null], ["-1.00", null], ["5000000.01", null], ["10,000.00", null], ["10000.123", null]],
+        "basis": "Australian complying super transfer in NZD (0.00..5000000.00, ungrouped, <=2dp)"
+      },
+      "householdTypeField": {
+        "field": "householdType",
+        "outputId": "incomeCapNzd",
+        "evaluationDate": "2026-06-01",
+        "valid": ["joint", 15000000],
+        "cases": [["", null], ["couple", null], ["investor", null]],
+        "basis": "Household type enum (single_no_dep / single_with_dep / joint)"
+      },
+      "grossAnnualIncomeField": {
+        "field": "grossAnnualIncomeNzd",
+        "outputId": "fhlEligible",
+        "evaluationDate": "2026-06-01",
+        "valid": ["95000.00", true],
+        "cases": [["", null], ["-1.00", null], ["5000000.01", null], ["90,000.00", null], ["90000.123", null]],
+        "basis": "Gross annual household income in NZD (0.00..5000000.00, ungrouped, <=2dp)"
+      },
+      "propertyPriceField": {
+        "field": "propertyPriceNzd",
+        "outputId": "minDeposit5PctNzd",
+        "evaluationDate": "2026-06-01",
+        "valid": ["700000.00", 3500000],
+        "cases": [["", null], ["0.00", null], ["-100.00", null], ["50000000.01", null], ["600,000.00", null], ["600000.123", null]],
+        "basis": "Target property price in NZD (1.00..50000000.00, ungrouped, <=2dp)"
+      }
+    },
+    "boundaries": {
+      "ks3YearCliff": {
+        "field": "kiwisaverYears",
+        "outputId": "ksWithdrawableNzd",
+        "evaluationDate": "2026-06-01",
+        "before": ["2.99", 0],
+        "at": ["3.00", 3400000],
+        "after": ["3.01", 3400000],
+        "basis": "IRD KiwiSaver 3-year membership cliff: < 3.00 years yields NZ$0 withdrawable; >= 3.00 years unlocks balance minus NZ$1,000"
+      },
+      "ksMinBalanceCliff": {
+        "field": "kiwisaverBalanceNzd",
+        "outputId": "ksWithdrawableNzd",
+        "evaluationDate": "2026-06-01",
+        "before": ["999.99", 0],
+        "at": ["1000.00", 0],
+        "after": ["1000.01", 1],
+        "basis": "IRD KiwiSaver NZ$1,000 minimum retained balance cliff: <= NZ$1,000.00 yields NZ$0.00; NZ$1,000.01 yields NZ$0.01"
+      },
+      "fhlSingleCapCliff": {
+        "field": "grossAnnualIncomeNzd",
+        "outputId": "fhlEligible",
+        "evaluationDate": "2026-06-01",
+        "before": ["94999.99", true],
+        "at": ["95000.00", true],
+        "after": ["95000.01", false],
+        "basis": "Kāinga Ora FHL single no-dependents income cap cliff: <= NZ$95,000.00 eligible (true); NZ$95,000.01 ineligible (false)"
+      }
+    }
+  },
+  "cases": [
+    ["O01", "LAW-SPEC Case 1 & 3: Default single NZ$35k KS (4y), NZ$0 AUS, NZ$90k income, NZ$600k home", {}, {"ksMeets3YrRule": true, "ksWithdrawableNzd": 3400000, "ksRetainedNzd": 100000, "firstHomeGrantNzd": 0, "incomeCapNzd": 9500000, "fhlEligible": true, "incomeHeadroomNzd": 500000, "incomeOverCapNzd": 0, "minDeposit5PctNzd": 3000000, "fhlBaseLoanNzd": 57000000, "lmi12PctNzd": 684000, "totalFhlLoanWithLmiNzd": 57684000, "ksDepositShortfallNzd": 0, "ksDepositSurplusNzd": 400000, "stdDeposit20PctNzd": 12000000}, "35k-1k=34k; 90k<=95k eligible; 5% of 600k=30k; loan=570k; 1.2% LMI=6,840; surplus=4k"],
+    ["O02", "LAW-SPEC Case 2: KiwiSaver 2 years (< 3-yr rule) -> NZ$0 withdrawable", {"kiwisaverYears": "2"}, {"ksMeets3YrRule": false, "ksWithdrawableNzd": 0, "ksRetainedNzd": 3500000, "ksDepositShortfallNzd": 3000000, "ksDepositSurplusNzd": 0}, "2 < 3 yrs -> $0 withdrawable, full $35k retained, $30k shortfall"],
+    ["O03", "LAW-SPEC Case 4: Single no dep income NZ$100,000 (> NZ$95k cap) -> FHL ineligible", {"grossAnnualIncomeNzd": "100000.00"}, {"incomeCapNzd": 9500000, "fhlEligible": false, "incomeHeadroomNzd": 0, "incomeOverCapNzd": 500000}, "100k > 95k -> ineligible, $5k over cap"],
+    ["O04", "LAW-SPEC Case 5: Joint NZ$145k <= NZ$150k, NZ$700k home -> 5% dep NZ$35k, 1.2% LMI NZ$7,980", {"householdType": "joint", "grossAnnualIncomeNzd": "145000.00", "propertyPriceNzd": "700000.00"}, {"incomeCapNzd": 15000000, "fhlEligible": true, "incomeHeadroomNzd": 500000, "incomeOverCapNzd": 0, "minDeposit5PctNzd": 3500000, "fhlBaseLoanNzd": 66500000, "lmi12PctNzd": 798000, "totalFhlLoanWithLmiNzd": 67298000, "ksDepositShortfallNzd": 100000, "ksDepositSurplusNzd": 0}, "5% of 700k=35k; loan=665k; 1.2% of 665k=7,980; total loan=672,980"],
+    ["O05", "Boundary: KiwiSaver 2.99 years (< 3.00) -> ineligible", {"kiwisaverYears": "2.99"}, {"ksMeets3YrRule": false, "ksWithdrawableNzd": 0, "ksRetainedNzd": 3500000}, "2.99 < 3.00 -> $0"],
+    ["O06", "Boundary: KiwiSaver exact 3.00 years -> eligible", {"kiwisaverYears": "3.00"}, {"ksMeets3YrRule": true, "ksWithdrawableNzd": 3400000, "ksRetainedNzd": 100000}, "3.00 >= 3.00 -> $34,000"],
+    ["O07", "Boundary: KiwiSaver 0 years -> ineligible", {"kiwisaverYears": "0"}, {"ksMeets3YrRule": false, "ksWithdrawableNzd": 0, "ksRetainedNzd": 3500000}, "0 yrs -> $0"],
+    ["O08", "Boundary: KiwiSaver balance exact NZ$1,000.00 -> NZ$0 withdrawable", {"kiwisaverBalanceNzd": "1000.00"}, {"ksWithdrawableNzd": 0, "ksRetainedNzd": 100000, "ksDepositShortfallNzd": 3000000}, "1,000 - 1,000 = 0"],
+    ["O09", "Boundary: KiwiSaver balance NZ$1,000.01 -> NZ$0.01 withdrawable", {"kiwisaverBalanceNzd": "1000.01"}, {"ksWithdrawableNzd": 1, "ksRetainedNzd": 100000}, "1,000.01 - 1,000 = 0.01"],
+    ["O10", "Boundary: KiwiSaver balance NZ$999.99 -> NZ$0 withdrawable", {"kiwisaverBalanceNzd": "999.99"}, {"ksWithdrawableNzd": 0, "ksRetainedNzd": 99999}, "Clamped to 0, full $999.99 retained"],
+    ["O11", "Boundary: KiwiSaver balance NZ$0.00 -> NZ$0 withdrawable", {"kiwisaverBalanceNzd": "0.00"}, {"ksWithdrawableNzd": 0, "ksRetainedNzd": 0, "ksDepositShortfallNzd": 3000000}, "Zero balance -> $0 withdrawable"],
+    ["O12", "AUS super exclusion: NZ$35k balance, NZ$12k AUS transfer -> NZ$22k withdrawable", {"ausTransferNzd": "12000.00"}, {"ksWithdrawableNzd": 2200000, "ksRetainedNzd": 1300000, "ksDepositShortfallNzd": 800000, "ksDepositSurplusNzd": 0}, "35k - 1k - 12k = 22k; retained = 13k; shortfall = 30k - 22k = 8k"],
+    ["O13", "AUS super exclusion: AUS transfer exact NZ$34,000.00 -> NZ$0 withdrawable", {"ausTransferNzd": "34000.00"}, {"ksWithdrawableNzd": 0, "ksRetainedNzd": 3500000}, "35k - 1k - 34k = 0"],
+    ["O14", "AUS super exclusion: AUS transfer exceeds balance - 1k (NZ$40k) -> clamped NZ$0", {"ausTransferNzd": "40000.00"}, {"ksWithdrawableNzd": 0, "ksRetainedNzd": 3500000}, "max(0, 35k - 1k - 40k) = 0"],
+    ["O15", "AUS super exclusion + < 3 yrs: both rules block withdrawal -> NZ$0", {"kiwisaverYears": "1.5", "ausTransferNzd": "10000.00"}, {"ksMeets3YrRule": false, "ksWithdrawableNzd": 0, "ksRetainedNzd": 3500000}, "< 3 yrs -> $0 regardless of AUS transfer"],
+    ["O16", "AUS super exclusion: Preset ausTransfer (NZ$48k, 5y, NZ$15k AUS, single_with_dep, NZ$115k, NZ$650k)", {"kiwisaverBalanceNzd": "48000.00", "kiwisaverYears": "5", "ausTransferNzd": "15000.00", "householdType": "single_with_dep", "grossAnnualIncomeNzd": "115000.00", "propertyPriceNzd": "650000.00"}, {"ksWithdrawableNzd": 3200000, "ksRetainedNzd": 1600000, "incomeCapNzd": 15000000, "fhlEligible": true, "incomeHeadroomNzd": 3500000, "minDeposit5PctNzd": 3250000, "fhlBaseLoanNzd": 61750000, "lmi12PctNzd": 741000, "totalFhlLoanWithLmiNzd": 62491000, "ksDepositShortfallNzd": 50000, "ksDepositSurplusNzd": 0}, "48k-1k-15k=32k; 5% of 650k=32.5k; loan=617.5k; 1.2% LMI=7,410; shortfall=500"],
+    ["O17", "Boundary: Single no dep exact NZ$95,000.00 cap -> eligible", {"grossAnnualIncomeNzd": "95000.00"}, {"incomeCapNzd": 9500000, "fhlEligible": true, "incomeHeadroomNzd": 0, "incomeOverCapNzd": 0}, "95,000.00 <= 95,000.00 -> true"],
+    ["O18", "Boundary: Single no dep NZ$95,000.01 -> ineligible", {"grossAnnualIncomeNzd": "95000.01"}, {"incomeCapNzd": 9500000, "fhlEligible": false, "incomeHeadroomNzd": 0, "incomeOverCapNzd": 1}, "95,000.01 > 95,000.00 -> false, $0.01 over"],
+    ["O19", "Boundary: Single with dependents exact NZ$150,000.00 cap -> eligible", {"householdType": "single_with_dep", "grossAnnualIncomeNzd": "150000.00"}, {"incomeCapNzd": 15000000, "fhlEligible": true, "incomeHeadroomNzd": 0, "incomeOverCapNzd": 0}, "150,000.00 <= 150,000.00 -> true"],
+    ["O20", "Boundary: Single with dependents NZ$150,000.01 -> ineligible", {"householdType": "single_with_dep", "grossAnnualIncomeNzd": "150000.01"}, {"incomeCapNzd": 15000000, "fhlEligible": false, "incomeHeadroomNzd": 0, "incomeOverCapNzd": 1}, "150,000.01 > 150,000.00 -> false"],
+    ["O21", "Boundary: Joint buyers exact NZ$150,000.00 cap -> eligible", {"householdType": "joint", "grossAnnualIncomeNzd": "150000.00"}, {"incomeCapNzd": 15000000, "fhlEligible": true, "incomeHeadroomNzd": 0, "incomeOverCapNzd": 0}, "Joint 150k <= 150k -> true"],
+    ["O22", "Boundary: Joint buyers NZ$150,000.01 -> ineligible", {"householdType": "joint", "grossAnnualIncomeNzd": "150000.01"}, {"incomeCapNzd": 15000000, "fhlEligible": false, "incomeHeadroomNzd": 0, "incomeOverCapNzd": 1}, "Joint 150,000.01 > 150k -> false"],
+    ["O23", "Zero income single buyer -> FHL income cap passes with full headroom", {"grossAnnualIncomeNzd": "0.00"}, {"fhlEligible": true, "incomeHeadroomNzd": 9500000, "incomeOverCapNzd": 0}, "0 <= 95,000 -> headroom 95k"],
+    ["O24", "High-price Auckland home NZ$950,000 (regional caps abolished) -> 5% dep NZ$47,500, LMI NZ$10,830", {"householdType": "joint", "grossAnnualIncomeNzd": "148000.00", "propertyPriceNzd": "950000.00", "kiwisaverBalanceNzd": "60000.00"}, {"fhlEligible": true, "minDeposit5PctNzd": 4750000, "fhlBaseLoanNzd": 90250000, "lmi12PctNzd": 1083000, "totalFhlLoanWithLmiNzd": 91333000, "ksWithdrawableNzd": 5900000, "ksDepositSurplusNzd": 1150000, "stdDeposit20PctNzd": 19000000}, "5% of 950k=47.5k; loan=902.5k; 1.2% LMI=10,830; KS 59k surplus 11.5k"],
+    ["O25", "Regional affordable home NZ$425,000 -> 5% dep NZ$21,250, loan NZ$403,750, LMI NZ$4,845", {"propertyPriceNzd": "425000.00"}, {"minDeposit5PctNzd": 2125000, "fhlBaseLoanNzd": 40375000, "lmi12PctNzd": 484500, "totalFhlLoanWithLmiNzd": 40859500, "ksDepositSurplusNzd": 1275000, "stdDeposit20PctNzd": 8500000}, "5% of 425k=21,250; loan=403,750; 1.2% LMI=4,845"],
+    ["O26", "NZ$1,000,000 home -> 5% dep NZ$50,000, loan NZ$950,000, LMI NZ$11,400", {"householdType": "joint", "grossAnnualIncomeNzd": "150000.00", "propertyPriceNzd": "1000000.00"}, {"minDeposit5PctNzd": 5000000, "fhlBaseLoanNzd": 95000000, "lmi12PctNzd": 1140000, "totalFhlLoanWithLmiNzd": 96140000, "ksDepositShortfallNzd": 1600000, "stdDeposit20PctNzd": 20000000}, "5% of 1M=50k; loan=950k; 1.2% LMI=11,400; KS 34k shortfall 16k"],
+    ["O27", "HALF_UP rounding check: NZ$555,555.55 property -> 5% dep NZ$27,777.78, loan NZ$527,777.77, LMI NZ$6,333.33", {"propertyPriceNzd": "555555.55"}, {"minDeposit5PctNzd": 2777778, "fhlBaseLoanNzd": 52777777, "lmi12PctNzd": 633333, "totalFhlLoanWithLmiNzd": 53411110, "stdDeposit20PctNzd": 11111111}, "55555555*5/100=2777777.75->2777778; loan=52777777; 52777777*12/1000=633333.324->633333"],
+    ["O28", "HALF_UP tie check: NZ$500,000.10 property -> 5% dep NZ$25,000.01 (half-up from .005), loan NZ$475,000.09, LMI NZ$5,700.00", {"propertyPriceNzd": "500000.10"}, {"minDeposit5PctNzd": 2500001, "fhlBaseLoanNzd": 47500009, "lmi12PctNzd": 570000, "totalFhlLoanWithLmiNzd": 48070009}, "50000010*5/100=2500000.5->2500001; loan=47500009; *12/1000=570000.108->570000"],
+    ["O29", "Exact KiwiSaver match to 5% deposit: NZ$31,000 KS, NZ$600k home -> NZ$30k withdrawable, NZ$0 shortfall & surplus", {"kiwisaverBalanceNzd": "31000.00"}, {"ksWithdrawableNzd": 3000000, "ksDepositShortfallNzd": 0, "ksDepositSurplusNzd": 0}, "31k-1k=30k == 5% of 600k"],
+    ["O30", "Large KiwiSaver NZ$120,000 with NZ$25,000 AUS transfer -> NZ$94,000 withdrawable", {"kiwisaverBalanceNzd": "120000.00", "ausTransferNzd": "25000.00"}, {"ksWithdrawableNzd": 9400000, "ksRetainedNzd": 2600000, "ksDepositSurplusNzd": 6400000}, "120k-1k-25k=94k; retained=26k"],
+    ["O31", "Preset couple700k: NZ$60k KS, 6y, NZ$0 AUS, joint, NZ$145k, NZ$700k", {"kiwisaverBalanceNzd": "60000.00", "kiwisaverYears": "6", "ausTransferNzd": "0.00", "householdType": "joint", "grossAnnualIncomeNzd": "145000.00", "propertyPriceNzd": "700000.00"}, {"ksWithdrawableNzd": 5900000, "fhlEligible": true, "minDeposit5PctNzd": 3500000, "lmi12PctNzd": 798000, "ksDepositSurplusNzd": 2400000}, "59k KS vs 35k 5% deposit -> 24k surplus"],
+    ["O32", "Minimum property price NZ$1.00 -> 5% dep NZ$0.05, loan NZ$0.95, LMI NZ$0.01", {"propertyPriceNzd": "1.00"}, {"minDeposit5PctNzd": 5, "fhlBaseLoanNzd": 95, "lmi12PctNzd": 1, "totalFhlLoanWithLmiNzd": 96, "stdDeposit20PctNzd": 20}, "100*5/100=5; 95*12/1000=1.14->1"],
+    ["O33", "Effective window start date 2024-05-22 (First Home Grant discontinued -> $0)", {}, {"firstHomeGrantNzd": 0, "ksWithdrawableNzd": 3400000, "fhlEligible": true}, "2024-05-22 inside active window; FHG = $0", "2024-05-22"],
+    ["O34", "Effective window end date 2026-12-31 -> active 2026 rule set", {}, {"firstHomeGrantNzd": 0, "minDeposit5PctNzd": 3000000, "lmi12PctNzd": 684000}, "2026-12-31 inside active window", "2026-12-31"]
+  ]
+}

@@ -1,171 +1,161 @@
-'use strict';
+/* Auto-generated single-engine calc.js by webapp-kit/tools/compile-calc.mjs (v1.2).
+ * Source of truth: tools/calculator-kit/descriptor.json -> calc-descriptor.js + calc-kit.js.
+ */
+(function (root, factory) {
+  const api = factory(root);
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  }
+  root.nzFirstHomeCalc = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, (root) => {
+  'use strict';
 
-const KIWISAVER_MIN_BALANCE = 1000;
+  const CK = (typeof module === 'object' && module.exports)
+    ? require('./calc-kit.js')
+    : root.CalculatorKit;
+  const DESC = (typeof module === 'object' && module.exports)
+    ? require('./calc-descriptor.js')
+    : root.CalculatorDescriptor;
 
-const MODES = Object.freeze({
-  'owner-existing': Object.freeze({
-    id: 'owner-existing',
-    minDepositPct: 0.20,
-    lowDepositPct: 0.10,
-    dtiMultiple: 6,
-    kiwiSaverEligible: true,
-    dtiExempt: false,
-    lvrSpeedLimitPct: 25
-  }),
-  'owner-new': Object.freeze({
-    id: 'owner-new',
-    minDepositPct: 0.10,
-    standardDepositPct: 0.20,
-    dtiMultiple: 6,
-    kiwiSaverEligible: true,
-    dtiExempt: true,
-    lvrSpeedLimitPct: null
-  }),
-  'first-home-loan': Object.freeze({
-    id: 'first-home-loan',
-    minDepositPct: 0.05,
-    lowDepositPct: null,
-    dtiMultiple: 6,
-    kiwiSaverEligible: true,
-    dtiExempt: false,
-    lvrSpeedLimitPct: null
-  }),
-  'investor': Object.freeze({
-    id: 'investor',
-    minDepositPct: 0.30,
-    lowDepositPct: 0.20,
-    dtiMultiple: 7,
-    kiwiSaverEligible: false,
-    dtiExempt: false,
-    lvrSpeedLimitPct: 10
-  })
+  if (!CK || !DESC) {
+    throw new Error('nz-first-home: calc-kit.js and calc-descriptor.js must be loaded before calc.js');
+  }
+
+  const engine = CK.createCalculatorEngine(DESC);
+
+  const LAW_META = Object.freeze({
+    ruleSetId: "nz-first-home-2026",
+    region: "NZ",
+    taxYear: 2026,
+    effectiveFrom: "2024-05-22",
+    effectiveTo: "2026-12-31",
+    reviewDue: "2027-04-01",
+    authority: "Kāinga Ora – Homes and Communities & Inland Revenue (IRD New Zealand)",
+    officialUrl: "https://kaingaora.govt.nz/en_NZ/home-ownership/first-home-loan/",
+    currency: "NZD",
+    timeZone: "Pacific/Auckland"
+  });
+
+  const STORAGE_KEYS = Object.freeze({
+    stateV2: 'nz-first-home-state-v2',
+    mirrorV2: 'nz-first-home-mirror-v2',
+    optIn: 'nz-first-home-optin-v2',
+    optInGen: 'nz-first-home-optingen-v2',
+    lang: 'nz-first-home-lang-v1'
+  });
+
+  const DEFAULTS = Object.freeze({
+  "kiwisaverBalanceNzd": "35000.00",
+  "kiwisaverYears": "4",
+  "ausTransferNzd": "0.00",
+  "householdType": "single_no_dep",
+  "grossAnnualIncomeNzd": "90000.00",
+  "propertyPriceNzd": "600000.00"
 });
 
-function clamp(value, min, max, fallback) {
-  const n = Number(value);
-  if (!Number.isFinite(n)) return fallback;
-  return Math.min(max, Math.max(min, Math.round(n)));
-}
+  const PRESETS = Object.freeze({
+  "single600k": {
+    "kiwisaverBalanceNzd": "35000.00",
+    "kiwisaverYears": "4",
+    "ausTransferNzd": "0.00",
+    "householdType": "single_no_dep",
+    "grossAnnualIncomeNzd": "90000.00",
+    "propertyPriceNzd": "600000.00"
+  },
+  "under3yr": {
+    "kiwisaverBalanceNzd": "35000.00",
+    "kiwisaverYears": "2",
+    "ausTransferNzd": "0.00",
+    "householdType": "single_no_dep",
+    "grossAnnualIncomeNzd": "90000.00",
+    "propertyPriceNzd": "600000.00"
+  },
+  "ausTransfer": {
+    "kiwisaverBalanceNzd": "48000.00",
+    "kiwisaverYears": "5",
+    "ausTransferNzd": "15000.00",
+    "householdType": "single_with_dep",
+    "grossAnnualIncomeNzd": "115000.00",
+    "propertyPriceNzd": "650000.00"
+  },
+  "couple700k": {
+    "kiwisaverBalanceNzd": "60000.00",
+    "kiwisaverYears": "6",
+    "ausTransferNzd": "0.00",
+    "householdType": "joint",
+    "grossAnnualIncomeNzd": "145000.00",
+    "propertyPriceNzd": "700000.00"
+  }
+});
 
-function normalizeConfig(raw = {}) {
-  const mode = Object.hasOwn(MODES, raw.mode) ? raw.mode : 'owner-existing';
-  return {
-    mode,
-    propertyPrice: clamp(raw.propertyPrice, 100000, 5000000, 750000),
-    grossIncome: clamp(raw.grossIncome, 0, 2000000, 130000),
-    kiwiSaver: clamp(raw.kiwiSaver, 0, 1000000, 65000),
-    cashSavings: clamp(raw.cashSavings, 0, 5000000, 55000),
-    existingDebt: clamp(raw.existingDebt, 0, 2000000, 15000)
-  };
-}
+  const DEFAULT_EVAL_DATE = '2026-06-01';
 
-function evaluateFirstHome(raw = {}) {
-  const config = normalizeConfig(raw);
-  const spec = MODES[config.mode];
-
-  const kiwiSaverWithdrawable = spec.kiwiSaverEligible
-    ? Math.max(0, config.kiwiSaver - KIWISAVER_MIN_BALANCE)
-    : 0;
-  const kiwiSaverRetained = spec.kiwiSaverEligible
-    ? Math.min(config.kiwiSaver, KIWISAVER_MIN_BALANCE)
-    : config.kiwiSaver;
-
-  const totalDeposit = kiwiSaverWithdrawable + config.cashSavings;
-  const requiredLoan = Math.max(0, config.propertyPrice - totalDeposit);
-  const depositPct = config.propertyPrice > 0 ? totalDeposit / config.propertyPrice : 1;
-  const lvrPct = config.propertyPrice > 0 ? requiredLoan / config.propertyPrice : 0;
-
-  const minDepositRequired = config.propertyPrice * spec.minDepositPct;
-  const depositGap = totalDeposit - minDepositRequired;
-  const maxPriceByLvr = totalDeposit > 0 ? totalDeposit / spec.minDepositPct : 0;
-  const maxPriceWithLowDeposit = spec.lowDepositPct && totalDeposit > 0
-    ? totalDeposit / spec.lowDepositPct
-    : maxPriceByLvr;
-
-  const maxTotalDebtByDti = config.grossIncome * spec.dtiMultiple;
-  const maxLoanByDti = Math.max(0, maxTotalDebtByDti - config.existingDebt);
-  const maxPriceByDti = totalDeposit + maxLoanByDti;
-  const totalDebtWithPurchase = requiredLoan + config.existingDebt;
-  const actualDti = config.grossIncome > 0
-    ? totalDebtWithPurchase / config.grossIncome
-    : (totalDebtWithPurchase > 0 ? Infinity : 0);
-  const dtiGap = maxLoanByDti - requiredLoan;
-
-  const effectiveMaxPrice = spec.dtiExempt
-    ? maxPriceByLvr
-    : Math.min(maxPriceByLvr, maxPriceByDti);
-  const benchmarkMaxPrice = Math.min(maxPriceByLvr, maxPriceByDti);
-  const targetDiff = effectiveMaxPrice - config.propertyPrice;
-
-  let lvrStatus = 'short';
-  if (depositPct >= spec.minDepositPct - 1e-9) {
-    lvrStatus = 'pass';
-  } else if (spec.lowDepositPct && depositPct >= spec.lowDepositPct - 1e-9) {
-    lvrStatus = 'speed-limit';
+  function createDefaultRuntimeState() {
+    return { ...DEFAULTS };
   }
 
-  const dtiBenchmarkOver = requiredLoan > 0 && (config.grossIncome <= 0 || actualDti > spec.dtiMultiple + 1e-9);
-  const dtiStatus = spec.dtiExempt
-    ? 'exempt'
-    : (dtiBenchmarkOver ? 'over' : 'pass');
-
-  let status = 'blocked';
-  if (lvrStatus === 'pass' && (dtiStatus === 'pass' || dtiStatus === 'exempt')) {
-    status = spec.dtiExempt && dtiBenchmarkOver ? 'caution' : 'pass';
-  } else if (lvrStatus === 'speed-limit' && dtiStatus !== 'over') {
-    status = 'caution';
+  function normalizeOutputVal(v) {
+    if (typeof v === 'bigint') {
+      const n = Number(v);
+      return Number.isSafeInteger(n) ? n : v.toString();
+    }
+    return v;
   }
 
-  let bindingConstraint = 'none';
-  if (lvrStatus === 'short' && dtiStatus === 'over') {
-    bindingConstraint = 'both';
-  } else if (dtiStatus === 'over') {
-    bindingConstraint = 'dti';
-  } else if (lvrStatus === 'short' || lvrStatus === 'speed-limit') {
-    bindingConstraint = 'lvr';
-  } else if (spec.dtiExempt && dtiBenchmarkOver) {
-    bindingConstraint = 'dti-benchmark';
-  } else if (maxPriceByLvr < maxPriceByDti) {
-    bindingConstraint = 'lvr-headroom';
-  } else if (!spec.dtiExempt) {
-    bindingConstraint = 'dti-headroom';
+  function evaluate(input, options) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+      return { ok: false, reason: 'invalid-input', errorField: null, errors: [] };
+    }
+    const evalDate = (options && Object.prototype.hasOwnProperty.call(options, 'evaluationDate') && options.evaluationDate !== undefined)
+      ? options.evaluationDate
+      : DEFAULT_EVAL_DATE;
+
+    const res = engine.evaluate(input, { evaluationDate: evalDate });
+    if (!res || !res.actionsAllowed) {
+      const firstErr = Array.isArray(res?.errors) && res.errors.length ? res.errors[0] : null;
+      return {
+        ok: false,
+        reason: res?.reason || firstErr?.code || 'validation-error',
+        errorField: res?.errorField || firstErr?.field || (res?.reason === 'invalid-evaluation-date' ? 'evaluationDate' : null),
+        errors: res?.errors || []
+      };
+    }
+
+    const out = {
+      ok: true,
+      ruleSetId: res.snapshot.ruleSetId,
+      evaluationDate: res.snapshot.evaluationDate
+    };
+    for (const [k, v] of Object.entries(res.snapshot.outputs || {})) {
+      out[k] = normalizeOutputVal(v);
+    }
+    return out;
   }
 
-  return {
-    config,
-    spec,
-    kiwiSaverWithdrawable,
-    kiwiSaverRetained,
-    totalDeposit,
-    requiredLoan,
-    depositPct,
-    lvrPct,
-    minDepositRequired,
-    depositGap,
-    maxPriceByLvr,
-    maxPriceWithLowDeposit,
-    maxTotalDebtByDti,
-    maxLoanByDti,
-    maxPriceByDti,
-    totalDebtWithPurchase,
-    actualDti,
-    dtiGap,
-    effectiveMaxPrice,
-    benchmarkMaxPrice,
-    targetDiff,
-    lvrStatus,
-    dtiStatus,
-    dtiBenchmarkOver,
-    status,
-    bindingConstraint
-  };
-}
+  function evaluateRuntimeWithDrafts(state, drafts, options) {
+    const merged = { ...(state || DEFAULTS), ...(drafts || {}) };
+    return evaluate(merged, options);
+  }
 
-if (typeof module !== 'undefined') {
-  module.exports = {
-    KIWISAVER_MIN_BALANCE,
-    MODES,
-    normalizeConfig,
-    evaluateFirstHome
-  };
-}
+  function isValidStateV2(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+    for (const k of Object.keys(DEFAULTS)) {
+      if (!Object.prototype.hasOwnProperty.call(raw, k)) return false;
+      if (typeof raw[k] !== 'string' && typeof raw[k] !== 'number') return false;
+    }
+    return evaluate(raw).ok === true;
+  }
+
+  return Object.freeze({
+    LAW_META,
+    STORAGE_KEYS,
+    DEFAULTS,
+    PRESETS,
+    DEFAULT_EVAL_DATE,
+    createDefaultRuntimeState,
+    isValidStateV2,
+    compute: evaluate,
+    computeNzFirstHome: evaluate,
+    evaluateRuntimeWithDrafts
+  });
+});

@@ -1,0 +1,74 @@
+{
+  "version": "1.1.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "NZ-FHL-PRICE: Strict positive NZD property price parser (1.00..50000000.00, 2 decimal places / cents, ungrouped, unsigned)",
+      "regional": true
+    },
+    "kiwisaverBalanceField": {
+      "kind": "field",
+      "basis": "KiwiSaver balance in NZD (0.00..5000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "kiwisaverYearsField": {
+      "kind": "field",
+      "basis": "KiwiSaver membership years (0.00..80.00, <=2dp)",
+      "regional": true
+    },
+    "ausTransferField": {
+      "kind": "field",
+      "basis": "Australian complying super transfer in NZD (0.00..5000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "householdTypeField": {
+      "kind": "field",
+      "basis": "Household type enum (single_no_dep / single_with_dep / joint)",
+      "regional": true
+    },
+    "grossAnnualIncomeField": {
+      "kind": "field",
+      "basis": "Gross annual household income in NZD (0.00..5000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "propertyPriceField": {
+      "kind": "field",
+      "basis": "Target property price in NZD (1.00..50000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "ks3YearCliff": {
+      "kind": "boundary",
+      "basis": "IRD KiwiSaver 3-year membership cliff: < 3.00 years yields NZ$0 withdrawable; >= 3.00 years unlocks balance minus NZ$1,000",
+      "regional": true
+    },
+    "ksMinBalanceCliff": {
+      "kind": "boundary",
+      "basis": "IRD KiwiSaver NZ$1,000 minimum retained balance cliff: <= NZ$1,000.00 yields NZ$0.00; NZ$1,000.01 yields NZ$0.01",
+      "regional": true
+    },
+    "fhlSingleCapCliff": {
+      "kind": "boundary",
+      "basis": "Kāinga Ora FHL single no-dependents income cap cliff: <= NZ$95,000.00 eligible (true); NZ$95,000.01 ineligible (false)",
+      "regional": true
+    }
+  }
+}

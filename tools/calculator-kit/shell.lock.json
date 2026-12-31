@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "nz-first-home",
+  "defaultLang": "en",
+  "accent": "#0f766e",
+  "accentSoft": "#f0fdfa",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "64af9e7f688ea48a1ae8d97f77cae243e5d9ea005e1a1a2fc6ce522c78a1cc86",
+    "site.js": "16572fa101a7fa2c6c352fbbd24db03fa594404883b1ed68e971c048937d8794",
+    "download.js": "c38cb17469073eb9cd55f29a6c5442822e487e8b871b0cf13ea2d8d9f8eeb041",
+    "style.css": "e08aa516695755d4378d8a67843fb65bbca44729a08509923f4e57b2fcf03d11"
+  }
+}

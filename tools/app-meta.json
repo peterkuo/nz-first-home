@@ -1,0 +1,72 @@
+{
+  "slug": "nz-first-home",
+  "region": "NZ",
+  "modelFamily": "M12",
+  "defaultLang": "en",
+  "themeColor": "#0f766e",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "NZ First Home & KiwiSaver Calc",
+  "displayNameZh": "紐西蘭首購 KiwiSaver 與 FHL 試算",
+  "shortName": "NZ First Home Calc",
+  "descriptionEn": "Offline 2026 New Zealand KiwiSaver First-Home Withdrawal (3-year rule, leave NZ$1,000, AUS super exclusion) and Kāinga Ora First Home Loan (5% deposit, NZ$95k/NZ$150k income caps, 1.2% LMI) calculator.",
+  "langs": ["en", "zh-TW"],
+  "presets": {
+    "single600k": {
+      "kiwisaverBalanceNzd": "35000.00",
+      "kiwisaverYears": "4",
+      "ausTransferNzd": "0.00",
+      "householdType": "single_no_dep",
+      "grossAnnualIncomeNzd": "90000.00",
+      "propertyPriceNzd": "600000.00"
+    },
+    "under3yr": {
+      "kiwisaverBalanceNzd": "35000.00",
+      "kiwisaverYears": "2",
+      "ausTransferNzd": "0.00",
+      "householdType": "single_no_dep",
+      "grossAnnualIncomeNzd": "90000.00",
+      "propertyPriceNzd": "600000.00"
+    },
+    "ausTransfer": {
+      "kiwisaverBalanceNzd": "48000.00",
+      "kiwisaverYears": "5",
+      "ausTransferNzd": "15000.00",
+      "householdType": "single_with_dep",
+      "grossAnnualIncomeNzd": "115000.00",
+      "propertyPriceNzd": "650000.00"
+    },
+    "couple700k": {
+      "kiwisaverBalanceNzd": "60000.00",
+      "kiwisaverYears": "6",
+      "ausTransferNzd": "0.00",
+      "householdType": "joint",
+      "grossAnnualIncomeNzd": "145000.00",
+      "propertyPriceNzd": "700000.00"
+    }
+  },
+  "directoryNames": {
+    "en": "NZ First Home & DTI Check",
+    "zh-TW": "紐西蘭首購 KiwiSaver 與 DTI",
+    "zh-CN": "新西兰首购 KiwiSaver 与 DTI",
+    "ja": "NZ 初回住宅購入・DTI試算",
+    "ko": "뉴질랜드 첫 주택·DTI 계산기",
+    "es": "Primera vivienda y DTI (Nueva Zelanda)",
+    "pt": "Primeiro imóvel e DTI (Nova Zelândia)",
+    "fr": "Premier achat et DTI (Nouvelle-Zélande)",
+    "de": "Erstkauf & DTI-Rechner (Neuseeland)",
+    "it": "Prima casa e DTI (Nuova Zelanda)",
+    "ru": "Первое жильё и DTI (Новая Зеландия)",
+    "tr": "İlk Ev ve DTI Hesaplayıcı (Yeni Zelanda)",
+    "ar": "شراء المنزل الأول وDTI (نيوزيلندا)",
+    "hi": "पहला घर और DTI जांच (न्यूज़ीलैंड)",
+    "bn": "প্রথম বাড়ি ও DTI যাচাই (নিউ জিল্যান্ড)",
+    "id": "Rumah Pertama & DTI (Selandia Baru)",
+    "vi": "Mua nhà đầu & DTI (New Zealand)",
+    "th": "คำนวณซื้อบ้านแรกและ DTI (นิวซีแลนด์)"
+  },
+  "lawScopeZh": "紐西蘭 KiwiSaver 首購提領（滿 3 年資格、留存 NZ$1,000、澳洲退休金轉入扣除、First Home Grant 停辦為 $0）與 Kāinga Ora First Home Loan（5% 自備款、單身 NZ$95k／伴侶或撫養 NZ$150k 年收入上限、1.2% LMI 保費）之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "紐西蘭首購 KiwiSaver 提領與 Kāinga Ora FHL 2026 即時試算、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（KiwiSaver 可提領、FHL 5% 自備款、1.2% LMI 費用）與完整明細",
+  "phoneReasonZh": "行動裝置快速試算紐西蘭 KiwiSaver 首購提領額度與 Kāinga Ora 5% 頭期貸款資格",
+  "desktopReasonZh": "桌面瀏覽器核對 2026 IRD 與 Kāinga Ora 官方條文、提領與 LMI 明細及 A4 列印存檔"
+}

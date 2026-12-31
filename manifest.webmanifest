@@ -1,22 +1,29 @@
 {
-  "name": "NZ First Home & DTI Check",
-  "short_name": "NZ First Home",
-  "lang": "en",
-  "start_url": "./",
+  "name": "NZ First Home & KiwiSaver Calc",
+  "short_name": "NZ First Home Calc",
+  "description": "Offline 2026 New Zealand KiwiSaver First-Home Withdrawal (3-year rule, leave NZ$1,000, AUS super exclusion) and Kāinga Ora First Home Loan (5% deposit, NZ$95k/NZ$150k income caps, 1.2% LMI) calculator.",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f3ec",
-  "theme_color": "#f5f3ec",
+  "background_color": "#f7f7f4",
+  "theme_color": "#0f766e",
   "icons": [
+    {
+      "src": "./icons/app-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
     {
       "src": "./icons/app-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "./icons/app-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
